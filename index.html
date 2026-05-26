@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación – Almacenamiento de Mercancía</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--blue:#185FA5;--blue-lt:#E6F1FB;--blue-dk:#0C447C;--green:#3B6D11;--green-lt:#EAF3DE;--red:#A32D2D;--red-lt:#FCEBEB;--gray-0:#F7F6F3;--gray-1:#EDECEA;--gray-2:#D3D1C7;--gray-3:#888780;--gray-4:#444441;--gray-5:#2C2C2A;--text:#1C1C1A;--muted:#5F5E5A;--border:rgba(0,0,0,0.1);--radius:10px;--radius-sm:6px}
+  body{font-family:'DM Sans',sans-serif;background:var(--gray-0);color:var(--text);min-height:100vh}
+  .page-header{background:white;border-bottom:1px solid var(--border);padding:2rem 2.5rem}
+  .header-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--gray-3);text-transform:uppercase;margin-bottom:8px}
+  .header-title{font-size:24px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .header-sub{font-size:14px;color:var(--muted)}
+  .main{max-width:780px;margin:2rem auto;padding:0 1.5rem 4rem}
+  .datos-card{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.4rem;margin-bottom:2rem}
+  .datos-title{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.8rem}
+  .datos-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dato-field{display:flex;flex-direction:column;gap:4px}
+  .dato-label{font-size:12px;font-weight:500;color:var(--muted)}
+  .dato-input{font-family:'DM Sans',sans-serif;font-size:14px;background:var(--gray-0);border:1px solid var(--gray-2);border-radius:var(--radius-sm);padding:8px 11px;outline:none;transition:border-color .15s}
+  .dato-input:focus{border-color:var(--blue);background:white}
+  #score-wrap{display:none}
+  .score-bar{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+  .score-bar-label{font-size:13px;color:var(--muted);flex:1}
+  .score-pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px}
+  .pill-total{background:var(--gray-1);color:var(--gray-4)}.pill-correct{background:var(--green-lt);color:var(--green)}.pill-wrong{background:var(--red-lt);color:var(--red)}.pill-pct{background:var(--blue-lt);color:var(--blue-dk)}
+  .block{margin-bottom:2rem}
+  .block-header{display:flex;align-items:center;gap:10px;margin-bottom:.8rem}
+  .block-num{width:28px;height:28px;border-radius:50%;background:var(--gray-5);color:white;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .block-title{font-size:14px;font-weight:600;color:var(--text)}
+  .block-line{flex:1;height:1px;background:var(--border)}
+  .q-card{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:10px}
+  .q-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+  .q-idx{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--muted);background:var(--gray-1);border-radius:var(--radius-sm);padding:2px 7px;white-space:nowrap;margin-top:2px}
+  .q-text{font-size:14px;color:var(--text);line-height:1.5;font-weight:500}
+  .q-img{margin:8px 0 12px;border-radius:var(--radius-sm);border:1px solid var(--border);overflow:hidden;background:#F0EDE8}
+  .q-img svg{display:block;width:100%}
+  .options{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:background .12s,border-color .12s;user-select:none}
+  .opt:hover{background:var(--gray-0);border-color:var(--gray-2)}
+  .opt.selected-opt{background:var(--blue-lt);border-color:var(--blue)}
+  .opt.selected-opt .opt-letter{background:var(--blue);border-color:var(--blue);color:white}
+  .opt input[type=radio]{display:none}
+  .opt-letter{width:20px;height:20px;border-radius:50%;border:1px solid var(--gray-2);font-size:10px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .12s}
+  .opt-text{font-size:13px;color:var(--text);line-height:1.4}
+  .opt.picked-correct{background:var(--green-lt);border-color:#97C459}.opt.picked-correct .opt-letter{background:var(--green);border-color:var(--green);color:white}
+  .opt.wrong{background:var(--red-lt);border-color:#F09595}.opt.wrong .opt-letter{background:var(--red);border-color:var(--red);color:white}
+  .feedback{margin-top:10px;font-size:12.5px;line-height:1.5;padding:8px 11px;border-radius:var(--radius-sm);display:none}
+  .feedback.show{display:block}.feedback.ok{background:#C0DD97;color:#27500A}.feedback.fail{background:#F7C1C1;color:#791F1F}
+  .page-break{border:none;border-top:1px dashed var(--gray-2);margin:1.5rem 0}
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2rem;flex-wrap:wrap}
+  .btn{padding:10px 22px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:white;color:var(--text);transition:background .12s}
+  .btn:hover{background:var(--gray-1)}.btn.primary{background:var(--gray-5);color:white;border-color:var(--gray-5)}.btn.primary:hover{background:var(--gray-4)}.btn.danger{background:var(--red-lt);color:var(--red);border-color:#F09595}
+  #results-panel{display:none;background:white;border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-top:2rem;text-align:center}
+  .res-score{font-size:26px;font-weight:600;margin-bottom:4px}.res-name{font-size:14px;color:var(--muted);margin-bottom:4px}.res-msg{font-size:14px;color:var(--muted);line-height:1.5;max-width:400px;margin:0 auto 1.5rem}
+  .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:0 auto}
+  .res-card{background:var(--gray-0);border-radius:var(--radius-sm);padding:12px}.res-val{font-size:22px;font-weight:600;margin-bottom:2px}.res-lbl{font-size:11px;color:var(--muted)}
+  .res-ok .res-val{color:var(--green)}.res-fail .res-val{color:var(--red)}.res-pct .res-val{color:var(--blue)}
+  @media(max-width:580px){.page-header{padding:1.5rem}.main{padding:0 1rem 3rem}.datos-grid{grid-template-columns:1fr}}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  document.querySelectorAll(".opt").forEach(function(opt){
+    opt.addEventListener("click",function(){
+      var radio=this.querySelector("input[type=radio]");
+      if(radio){
+        radio.checked=true;
+        var name=radio.getAttribute("name");
+        document.querySelectorAll("input[name='"+name+"']").forEach(function(r){
+          r.closest(".opt").classList.remove("selected-opt");
+        });
+        this.classList.add("selected-opt");
+      }
+    });
+  });
+});
+</script>
+</head>
+<body>
+<header class="page-header">
+  <div class="header-eyebrow">Evaluación de polivalencia</div>
+  <div class="header-title">Almacenamiento de Mercancía</div>
+  <div class="header-sub">Instructivo IT-APT-03-V07</div>
+</header>
+<main class="main">
+  <div class="datos-card">
+    <div class="datos-title">Datos del evaluado</div>
+    <div class="datos-grid">
+      <div class="dato-field"><label class="dato-label" for="inp-nombre">Nombre completo</label><input class="dato-input" id="inp-nombre" type="text" placeholder="Ingrese su nombre completo" autocomplete="off"></div>
+      <div class="dato-field"><label class="dato-label" for="inp-cedula">Número de cédula</label><input class="dato-input" id="inp-cedula" type="text" placeholder="Ingrese su número de cédula" autocomplete="off"></div>
+    </div>
+  </div>
+  <div id="score-wrap">
+    <div class="score-bar">
+      <div class="score-bar-label">Resultado de la evaluación</div>
+      <div class="score-pills">
+        <span class="pill pill-total" id="r-total">— preguntas</span>
+        <span class="pill pill-correct" id="r-correct">— correctas</span>
+        <span class="pill pill-wrong" id="r-wrong">— incorrectas</span>
+        <span class="pill pill-pct" id="r-pct">—%</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" data-block="1">
+    <div class="block-header"><div class="block-num">1</div><div class="block-title">Almacenamiento UA Caja – MZN</div><div class="block-line"></div></div>
+
+    <div class="q-card" data-q="1" data-correct="a">
+      <div class="q-top"><span class="q-idx">P 01</span>
+        <div class="q-text">Al almacenar una UA Caja en MZN, ¿qué opción debe seleccionar el operario en el sistema y qué productos van a esta área?</div>
+      </div>
+      <div class="q-img">
+        <svg viewBox="0 0 400 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="130" fill="#E8E4DE"/>
+          <rect x="20" y="10" width="170" height="110" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="1"/>
+          <text x="105" y="28" font-size="10" font-weight="600" text-anchor="middle" font-family="sans-serif" fill="#185FA5">MZN – Opción</text>
+          <rect x="35" y="35" width="140" height="16" rx="3" fill="#185FA5"/>
+          <text x="105" y="46" font-size="9" text-anchor="middle" font-family="monospace" fill="white">→ 1) Manual</text>
+          <rect x="35" y="55" width="140" height="16" rx="3" fill="#F0EDE8" stroke="#AAA" stroke-width="0.5"/>
+          <text x="105" y="66" font-size="9" text-anchor="middle" font-family="monospace" fill="#666">   2) Automático</text>
+          <text x="35" y="90" font-size="8" font-family="sans-serif" fill="#333">Productos: Ropa</text>
+          <text x="35" y="103" font-size="8" font-family="sans-serif" fill="#A32D2D">Zona Controlada: Joyería,</text>
+          <text x="35" y="114" font-size="8" font-family="sans-serif" fill="#A32D2D">Disp. Médicos, Alimentos</text>
+          <rect x="210" y="10" width="170" height="110" rx="3" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1"/>
+          <text x="295" y="28" font-size="10" font-weight="600" text-anchor="middle" font-family="sans-serif" fill="#3B6D11">MAIN – Opción</text>
+          <rect x="225" y="35" width="140" height="16" rx="3" fill="#F0EDE8" stroke="#AAA" stroke-width="0.5"/>
+          <text x="295" y="46" font-size="9" text-anchor="middle" font-family="monospace" fill="#666">   1) Manual</text>
+          <rect x="225" y="55" width="140" height="16" rx="3" fill="#3B6D11"/>
+          <text x="295" y="66" font-size="9" text-anchor="middle" font-family="monospace" fill="white">→ 2) Automático</text>
+          <text x="225" y="90" font-size="8" font-family="sans-serif" fill="#333">Productos: Hogar,</text>
+          <text x="225" y="103" font-size="8" font-family="sans-serif" fill="#333">Fragancia, Cuidado</text>
+          <text x="225" y="114" font-size="8" font-family="sans-serif" fill="#333">Personal</text>
+        </svg>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q1" value="a"><span class="opt-letter">A</span><span class="opt-text">Opción 1) Manual. Los productos de ropa van a MZN; joyería, dispositivos médicos y alimentos van a Zona Controlada.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="b"><span class="opt-letter">B</span><span class="opt-text">Opción 2) Automático. Los productos de hogar van a MZN.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="c"><span class="opt-letter">C</span><span class="opt-text">Opción 1) Manual. Todos los productos van a MZN sin excepción.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="d"><span class="opt-letter">D</span><span class="opt-text">Opción 2) Automático. La ropa va al MAIN.</span></label>
+      </div>
+      <div class="feedback">Para UA Caja en MZN se selecciona la opción 1) Manual. La ropa va a MZN; joyería, dispositivos médicos y alimentos van al Almacén Zona Controlada; medicamentos al Almacén de Medicamentos.</div>
+    </div>
+
+    <div class="q-card" data-q="2" data-correct="d">
+      <div class="q-top"><span class="q-idx">P 02</span>
+        <div class="q-text">Después de escanear el código de verificación del anaquel, ¿cómo sabe el operario que el almacenamiento fue exitoso?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q2" value="a"><span class="opt-letter">A</span><span class="opt-text">El sistema emite un sonido de confirmación automático.</span></label>
+        <label class="opt"><input type="radio" name="q2" value="b"><span class="opt-letter">B</span><span class="opt-text">La pantalla cambia de color a verde.</span></label>
+        <label class="opt"><input type="radio" name="q2" value="c"><span class="opt-letter">C</span><span class="opt-text">El jefe de almacén confirma por radio que el proceso fue correcto.</span></label>
+        <label class="opt"><input type="radio" name="q2" value="d"><span class="opt-letter">D</span><span class="opt-text">Aparece el mensaje "Se ha creado la orden de transporte". Se presiona F3 u OK para continuar.</span></label>
+      </div>
+      <div class="feedback">El almacenamiento fue exitoso cuando aparece el mensaje "Se ha creado la orden de transporte". Esto indica que la UA fue almacenada correctamente. Se presiona F3 o selecciona OK para continuar.</div>
+    </div>
+  </section>
+
+  <hr class="page-break">
+
+  <section class="block" data-block="2">
+    <div class="block-header"><div class="block-num">2</div><div class="block-title">Almacenamiento UA Pallet – MAIN</div><div class="block-line"></div></div>
+
+    <div class="q-card" data-q="3" data-correct="b">
+      <div class="q-top"><span class="q-idx">P 03</span>
+        <div class="q-text">Al almacenar una UA Pallet en el MAIN, ¿qué opción selecciona en el sistema y qué diferencia tiene con el proceso de MZN?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q3" value="a"><span class="opt-letter">A</span><span class="opt-text">Opción 1) Manual, igual que en MZN.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="b"><span class="opt-letter">B</span><span class="opt-text">Opción 2) Automático. En MZN se usa Manual y en MAIN se usa Automático.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="c"><span class="opt-letter">C</span><span class="opt-text">Opción 2) Automático, igual que en MZN.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="d"><span class="opt-letter">D</span><span class="opt-text">No se selecciona ninguna opción en MAIN.</span></label>
+      </div>
+      <div class="feedback">Para UA Pallet en MAIN se selecciona la opción 2) Automático. La diferencia clave es que en MZN se usa Manual (opción 1) y en MAIN se usa Automático (opción 2).</div>
+    </div>
+
+    <div class="q-card" data-q="4" data-correct="c">
+      <div class="q-top"><span class="q-idx">P 04</span>
+        <div class="q-text">Al dejar la estiba en su nueva ubicación MAIN, ¿qué acción importante debe realizar el operario para evitar reprocesos?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q4" value="a"><span class="opt-letter">A</span><span class="opt-text">Dejar la UA Pallet antigua junto a la nueva para referencia.</span></label>
+        <label class="opt"><input type="radio" name="q4" value="b"><span class="opt-letter">B</span><span class="opt-text">Notificar al jefe antes de retirar cualquier estiba.</span></label>
+        <label class="opt"><input type="radio" name="q4" value="c"><span class="opt-letter">C</span><span class="opt-text">Retirar la UA Pallet antigua y colocar la nueva en la ubicación.</span></label>
+        <label class="opt"><input type="radio" name="q4" value="d"><span class="opt-letter">D</span><span class="opt-text">Imprimir el código del nuevo anaquel antes de mover la estiba.</span></label>
+      </div>
+      <div class="feedback">Al dejar la estiba en su nueva ubicación es importante retirar la UA Pallet antigua y colocar la nueva para evitar reprocesos en el sistema.</div>
+    </div>
+  </section>
+
+  <hr class="page-break">
+
+  <section class="block" data-block="3">
+    <div class="block-header"><div class="block-num">3</div><div class="block-title">Instrucciones generales del almacén</div><div class="block-line"></div></div>
+
+    <div class="q-card" data-q="5" data-correct="a">
+      <div class="q-top"><span class="q-idx">P 05</span>
+        <div class="q-text">¿En cuántas áreas se divide el almacén y de qué depende el tipo de almacenamiento?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q5" value="a"><span class="opt-letter">A</span><span class="opt-text">Dos áreas: Mezanine y Main. El tipo de almacenamiento depende del tipo de almacén asignado a cada línea.</span></label>
+        <label class="opt"><input type="radio" name="q5" value="b"><span class="opt-letter">B</span><span class="opt-text">Tres áreas: Norte, Centro y Sur. Depende del turno de trabajo.</span></label>
+        <label class="opt"><input type="radio" name="q5" value="c"><span class="opt-letter">C</span><span class="opt-text">Cuatro áreas según el producto. Depende del operario asignado.</span></label>
+        <label class="opt"><input type="radio" name="q5" value="d"><span class="opt-letter">D</span><span class="opt-text">Una sola área. Depende del número de UA disponibles.</span></label>
+      </div>
+      <div class="feedback">El almacén se divide en dos áreas: Mezanine y Main. El tipo de almacenamiento depende del tipo de almacén asignado a cada línea (instrucciones 4.2 y 4.3).</div>
+    </div>
+
+    <div class="q-card" data-q="6" data-correct="d">
+      <div class="q-top"><span class="q-idx">P 06</span>
+        <div class="q-text">¿Cuál es el responsable de realizar las instrucciones específicas del proceso de almacenamiento?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q6" value="a"><span class="opt-letter">A</span><span class="opt-text">El jefe de almacén.</span></label>
+        <label class="opt"><input type="radio" name="q6" value="b"><span class="opt-letter">B</span><span class="opt-text">El auxiliar administrativo.</span></label>
+        <label class="opt"><input type="radio" name="q6" value="c"><span class="opt-letter">C</span><span class="opt-text">El coordinador de mejora continua.</span></label>
+        <label class="opt"><input type="radio" name="q6" value="d"><span class="opt-letter">D</span><span class="opt-text">El auxiliar operativo.</span></label>
+      </div>
+      <div class="feedback">Según el instructivo IT-APT-03-V07, el Auxiliar Operativo es el responsable de realizar las instrucciones específicas del proceso de almacenamiento de mercancía.</div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn danger" onclick="resetQuiz()">Reiniciar</button>
+    <button class="btn primary" onclick="submitQuiz()">Enviar evaluación</button>
+  </div>
+  <div id="results-panel">
+    <div class="res-score" id="res-score-txt"></div>
+    <div class="res-name" id="res-name-txt"></div>
+    <div class="res-msg" id="res-msg-txt"></div>
+    <div class="res-grid">
+      <div class="res-card res-ok"><div class="res-val" id="res-ok-n">—</div><div class="res-lbl">Correctas</div></div>
+      <div class="res-card res-fail"><div class="res-val" id="res-fail-n">—</div><div class="res-lbl">Incorrectas</div></div>
+      <div class="res-card res-pct"><div class="res-val" id="res-pct-n">—</div><div class="res-lbl">Calificación</div></div>
+    </div>
+  </div>
+</main>
+<script>
+const TOTAL=6;
+function submitQuiz(){
+  const nombre=document.getElementById('inp-nombre').value.trim();
+  const cedula=document.getElementById('inp-cedula').value.trim();
+  if(!nombre||!cedula){alert('Por favor ingrese su nombre completo y número de cédula antes de enviar.');return;}
+  let correct=0,wrong=0;
+  document.querySelectorAll('.q-card').forEach(card=>{
+    const qNum=card.dataset.q,correctV=card.dataset.correct;
+    const picked=card.querySelector(`input[name="q${qNum}"]:checked`);
+    const feedback=card.querySelector('.feedback');
+    card.querySelectorAll('.opt').forEach(o=>{o.classList.remove('picked-correct','wrong');o.style.pointerEvents='none';});
+    if(picked){const po=picked.closest('.opt');if(picked.value===correctV){po.classList.add('picked-correct');correct++;feedback.classList.add('show','ok');feedback.classList.remove('fail');}else{po.classList.add('wrong');wrong++;feedback.classList.add('show','fail');feedback.classList.remove('ok');card.querySelectorAll('.opt').forEach(o=>{if(o.querySelector('input').value===correctV)o.classList.add('picked-correct');});}}else{wrong++;feedback.classList.add('show','fail');feedback.classList.remove('ok');card.querySelectorAll('.opt').forEach(o=>{if(o.querySelector('input').value===correctV)o.classList.add('picked-correct');});}
+  });
+  const pct=Math.round((correct/TOTAL)*100);
+  document.getElementById('r-total').textContent=TOTAL+' preguntas';document.getElementById('r-correct').textContent=correct+' correctas';document.getElementById('r-wrong').textContent=wrong+' incorrectas';document.getElementById('r-pct').textContent=pct+'%';document.getElementById('score-wrap').style.display='block';
+  document.getElementById('res-score-txt').textContent=pct+'%  —  '+(pct>=70?'✓ APROBADO':'✗ NO APROBADO');document.getElementById('res-name-txt').textContent=nombre+' · C.C. '+cedula;document.getElementById('res-msg-txt').textContent=pct>=70?'Ha superado la evaluación. ¡Buen trabajo!':'No alcanzó el puntaje mínimo (70%). Repase el instructivo IT-APT-03-V07.';
+  document.getElementById('res-ok-n').textContent=correct;document.getElementById('res-fail-n').textContent=wrong;document.getElementById('res-pct-n').textContent=pct+'%';document.getElementById('results-panel').style.display='block';document.getElementById('results-panel').scrollIntoView({behavior:'smooth'});
+  document.getElementById('inp-nombre').readOnly=true;document.getElementById('inp-cedula').readOnly=true;
+  const answers={};for(let i=1;i<=TOTAL;i++){const p=document.querySelector(`input[name="q${i}"]:checked`);answers['P'+String(i).padStart(2,'0')]=p?p.value.toUpperCase():'—';}
+  fetch('https://formspree.io/f/xojbdjgg',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({nombre,cedula,evaluacion:'Almacenamiento de Mercancia',correctas:correct,incorrectas:wrong,calificacion:pct+'%',resultado:pct>=70?'APROBADO':'NO APROBADO',fecha:new Date().toLocaleString('es-CO',{timeZone:'America/Bogota'}),...answers})}).catch(err=>console.error(err));
+}
+function resetQuiz(){
+  if(!confirm('¿Desea reiniciar la evaluación?'))return;
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);document.querySelectorAll('.opt').forEach(o=>{o.classList.remove('picked-correct','wrong');o.style.pointerEvents='';});document.querySelectorAll('.feedback').forEach(f=>f.classList.remove('show','ok','fail'));
+  document.getElementById('score-wrap').style.display='none';document.getElementById('results-panel').style.display='none';document.getElementById('inp-nombre').readOnly=false;document.getElementById('inp-cedula').readOnly=false;document.getElementById('inp-nombre').value='';document.getElementById('inp-cedula').value='';window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
